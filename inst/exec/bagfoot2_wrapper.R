@@ -77,7 +77,7 @@ opt <- parse_args(opt_parser, print_help_and_exit = FALSE)
 
 if (opt$help) {
   cat("BAGFOOT2: differential transcription factor footprinting from ATAC-seq\n\n")
-  cat("Version:   2.0.3\n")
+  cat("Version:  ", as.character(packageVersion("bagfoot2")), "\n")
   cat("About:     developed in the Goldstein Lab.\n")
   cat("Code:      https://github.com/goldsteinlab-tech/BaGFoot2\n\n")
   print_help(opt_parser)
