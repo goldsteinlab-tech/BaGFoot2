@@ -40,5 +40,6 @@ Suggests:
     BSgenome.Mmusculus.UCSC.mm9,
     DESeq2,
     knitr,
-    rmarkdown
+    rmarkdown,
+    stringr
 VignetteBuilder: knitr
