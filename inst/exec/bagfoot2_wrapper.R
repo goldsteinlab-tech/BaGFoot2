@@ -47,7 +47,7 @@ option_list <- list(
   # --- MAHALANOBIS BARPLOTS ---
   make_option(c("--maha_barplot"), type = "character", default = "TRUE",
               help = "Generate the Mahalanobis (D2) barplot (TRUE/FALSE) [default: %default]"),
-  make_option(c("--maha_top_n"), type = "integer", default = 20,
+  make_option(c("--maha_top_n"), type = "integer", default = 10,
               help = "Max bars per panel in the barplots [default: %default]"),
   make_option(c("--maha_qvalue"), type = "double", default = 0.05,
               help = "FDR threshold [default: %default]"),
@@ -56,10 +56,10 @@ option_list <- list(
               help = "Number of CPU cores [default: %default]"),
 
   # --- HOMER ---
-  make_option(c("--homer"), type = "character", default = "FALSE",
-              help = "Run HOMER differential peaks + motif enrichment (TRUE/FALSE) [default: %default]"),
+  make_option(c("--homer"), type = "character", default = "auto",
+              help = "Run HOMER differential peaks + motif enrichment: TRUE, FALSE or auto (runs only if --homer_bin is given) [default: %default]"),
   make_option(c("--homer_bin"), type = "character", default = NULL,
-              help = "Path to the HOMER bin folder (required if --homer TRUE)"),
+              help = "Path to the HOMER bin folder (with --homer auto, HOMER runs when this is given)"),
   make_option(c("--reps_control"), type = "character", default = "1",
               help = "Replicate indices for the control, e.g. '1,2,3' [default: %default]"),
   make_option(c("--reps_treatment"), type = "character", default = "1",
@@ -106,7 +106,8 @@ for (arg in c("bam_dir", "peak_dir", "output_dir", "control", "treatment")) {
 if (opt$control == opt$treatment) fail("--control and --treatment must be different.")
 if (is.na(opt$cores) || opt$cores < 1) fail("--cores must be a positive integer.")
 
-run_homer_flag <- to_logical(opt$homer)
+run_homer_flag <- if (tolower(opt$homer) == "auto") !is.null(opt$homer_bin) else to_logical(opt$homer)
+if (tolower(opt$homer) == "auto" && is.null(opt$homer_bin)) cat("   [INFO] --homer_bin not given: motif enrichment (HOMER) is skipped.\n")
 run_maha_flag  <- to_logical(opt$maha_barplot)
 
 # --- Parallelism: --cores footprinting workers, motifs processed one at a time

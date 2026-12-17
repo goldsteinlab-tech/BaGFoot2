@@ -25,7 +25,7 @@ gen_bagplot_bagfoot2(
   use_cluster_motif_db = TRUE,
   mcd_alpha = 0.75,
   maha_barplot = TRUE,
-  maha_top_n = 20
+  maha_top_n = 10
 )
 }
 \arguments{
@@ -56,7 +56,7 @@ true positives. See robust_mahalanobis_test() in method.R.}
 
 \item{maha_barplot}{Whether to generate the Mahalanobis barplot figures (default: TRUE).}
 
-\item{maha_top_n}{Max bars per panel in the Mahalanobis barplots (default: 20).}
+\item{maha_top_n}{Max bars per panel in the Mahalanobis barplots (default: 10).}
 }
 \value{
 A ggplot object with the bagplot.

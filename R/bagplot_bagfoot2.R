@@ -33,7 +33,7 @@
 #'   (maximum breakdown point) if a large fraction of motifs are expected to be
 #'   true positives. See robust_mahalanobis_test() in method.R.
 #' @param maha_barplot Whether to generate the Mahalanobis barplot figures (default: TRUE).
-#' @param maha_top_n Max bars per panel in the Mahalanobis barplots (default: 20).
+#' @param maha_top_n Max bars per panel in the Mahalanobis barplots (default: 10).
 #' @return A ggplot object with the bagplot.
 #' @export
 gen_bagplot_bagfoot2 <- function(
@@ -56,7 +56,7 @@ gen_bagplot_bagfoot2 <- function(
   use_cluster_motif_db = TRUE,
   mcd_alpha = 0.75,
   maha_barplot = TRUE,
-  maha_top_n = 20) {
+  maha_top_n = 10) {
 
   # Prepare data
   x = dat$lrtotal
@@ -702,7 +702,7 @@ gen_bagplot_bagfoot2 <- function(
     margin_in      <- 1.8
     lab_gap        <- 0.06
 
-    # ---- Build the table: display name, dedup at name_IG level (keep max D2)
+    # ---- Build the table: display name (significance filter, then dedup per panel below)
     maha_tab <- bagplottable
     maha_tab$display_name <- ifelse(
       !is.na(maha_tab$name_IG) & maha_tab$name_IG != "",
@@ -712,15 +712,27 @@ gen_bagplot_bagfoot2 <- function(
     maha_tab$D2     <- as.numeric(maha_tab$D2)
     maha_tab$qvalue <- as.numeric(maha_tab$qvalue)
 
-    maha_tab <- maha_tab[order(-maha_tab$D2), ]
-    maha_tab <- maha_tab[!duplicated(maha_tab$display_name), ]
-
-    # ---- Significant motifs (padj < threshold), split by direction
+    # ---- Significant motifs (padj < threshold) FIRST, split by direction
     maha_sig <- maha_tab[!is.na(maha_tab$qvalue) &
                            maha_tab$qvalue < qvaluethreshold_bagplot, , drop = FALSE]
 
-    maha_up <- maha_sig[maha_sig$direction == "increase", , drop = FALSE]
-    maha_dn <- maha_sig[maha_sig$direction == "decrease", , drop = FALSE]
+    # ---- THEN dedup within each panel: keep the max-D2 archetype per display name
+    dedup_max_d2 <- function(df) {
+      df <- df[order(-df$D2), , drop = FALSE]
+      df[!duplicated(df$display_name), , drop = FALSE]
+    }
+    maha_up <- dedup_max_d2(maha_sig[maha_sig$direction %in% "increase", , drop = FALSE])
+    maha_dn <- dedup_max_d2(maha_sig[maha_sig$direction %in% "decrease", , drop = FALSE])
+
+    # ---- Same name in both panels: add the archetype ID, e.g. "GATA (AC0008)"
+    dup_names <- intersect(maha_up$display_name, maha_dn$display_name)
+    add_ac <- function(df) {
+      i <- df$display_name %in% dup_names
+      df$display_name[i] <- paste0(df$display_name[i], " (", df$name[i], ")")
+      df
+    }
+    maha_up <- add_ac(maha_up)
+    maha_dn <- add_ac(maha_dn)
 
     # ---- Select top_n by the bar metric, then order for display
     #      (coord_flip puts the LAST factor level on TOP -> sort ascending)
